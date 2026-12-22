@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data, runs and tracking live on Google Drive, never in git
+data/
+runs/
+mlruns/
+*.sqlite
+*.db
+*.zip
+*.safetensors
+*.bin
+*.gguf
+
+.env

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqlscale"
+version = "0.0.1"
+description = "What pretraining buys text to SQL: from scratch scaling curves, continued pretraining, LoRA vs QLoRA vs full fine tuning, and GRPO with an execution reward."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+eval = []
+train = [
+    "torch",
+    "transformers",
+    "peft",
+    "bitsandbytes; platform_system == 'Linux'",
+    "accelerate",
+    "datasets",
+    "mlflow",
+    "pyyaml",
+]
+api = ["openai", "tiktoken"]
+dev = ["pytest", "ipytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
