@@ -8,8 +8,9 @@ dist/
 .ipynb_checkpoints/
 
 # data, runs and tracking live on Google Drive, never in git
-data/
-runs/
+/data/
+/runs/
+/mlruns/
 mlruns/
 *.sqlite
 *.db
