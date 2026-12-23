@@ -78,9 +78,11 @@ def _pull_experiments(drive: Path, local: Path) -> None:
 def _copy_tree(src_dir: Path, dst_dir: Path, src_root: Path, dst_root: Path) -> None:
     """Copy new or changed files from ``src_dir`` to ``dst_dir``. ``meta.yaml`` paths are rewritten."""
     for src in sorted(src_dir.rglob("*")):
-        if not src.is_file():
-            continue
         dst = dst_dir / src.relative_to(src_dir)
+        if src.is_dir():
+            # Empty folders matter: MLflow only accepts a run folder that has metrics/, params/ and artifacts/.
+            dst.mkdir(parents=True, exist_ok=True)
+            continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         if src.name == META:
             text = _rewrite(src.read_text(), src_root, dst_root)

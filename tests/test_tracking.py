@@ -120,6 +120,7 @@ def test_sync_is_idempotent_and_keeps_existing_runs(stores, tmp_path):
     assert len(exps) == 1
     runs = c.search_runs([exp_id])
     assert {r.info.run_name for r in runs} == {"run_a", "run_b"}
+    assert c.get_run(b.info.run_id).info.run_name == "run_b"  # no metrics, no artifacts: empty folders copied
     assert {x.path for x in c.list_artifacts(a_id, "eval/spider_dev")} == {
         "eval/spider_dev/scores.jsonl", "eval/spider_dev/summary.json"}
     assert c.get_run(a_id).info.artifact_uri.startswith(drive.as_uri())
