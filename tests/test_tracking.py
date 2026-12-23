@@ -130,7 +130,11 @@ def test_failed_run_is_marked_and_still_synced(stores):
     with pytest.raises(RuntimeError):
         with tracking.run("baselines", "crash", {"seed": 0}) as active:
             raise RuntimeError("out of memory")
-    r = client_for(drive).get_run(active.info.run_id)
+    run_id = active.info.run_id
+    local = stores[0]
+    tree = lambda root: sorted(str(x.relative_to(root)) for x in root.rglob("*")) if root.exists() else "missing"
+    assert list(drive.glob(f"*/{run_id}/meta.yaml")), f"run {run_id} not on Drive. drive={tree(drive)} local={tree(local)}"
+    r = client_for(drive).get_run(run_id)
     assert r.info.status == RunStatus.to_string(RunStatus.FAILED)
 
 
