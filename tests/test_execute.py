@@ -1,9 +1,6 @@
-"""Tests for execute_sql (Binjie's core). Skipped until the module is promoted from the lab."""
+"""Tests for execute_sql (Binjie's core, promoted from the M0 lab)."""
 
-import pytest
-
-execute = pytest.importorskip("sqlscale.harness.execute")
-execute_sql = execute.execute_sql
+from sqlscale.harness.execute import execute_sql
 
 
 def test_simple_select(db):
@@ -28,10 +25,15 @@ def test_write_and_attach_refused(db, tmp_path):
     assert db.read_bytes() == before and not (tmp_path / "x.db").exists()
 
 
+def test_attach_after_comment_refused(db, tmp_path):
+    q = f"-- note\nATTACH '{tmp_path / 'y.db'}' AS y"
+    assert not execute_sql(db, q).ok and not (tmp_path / "y.db").exists()
+
+
 def test_timeout(db):
     q = "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c) SELECT count(*) FROM c"
     r = execute_sql(db, q, timeout_s=0.5)
-    assert not r.ok and r.elapsed_s < 2.0
+    assert not r.ok and r.elapsed_s < 2.0 and r.error.startswith("timeout")
 
 
 def test_row_limit(db):

@@ -1,13 +1,6 @@
-"""Tests for results_match (Binjie's core). Skipped until the function is promoted from the lab."""
+"""Tests for results_match (Binjie's core, promoted from the M0 lab)."""
 
-import pytest
-
-from sqlscale.harness import compare
-
-if not hasattr(compare, "results_match"):
-    pytest.skip("results_match not promoted yet", allow_module_level=True)
-
-results_match = compare.results_match
+from sqlscale.harness.compare import results_match
 
 
 def test_order_ignored_without_order_by():

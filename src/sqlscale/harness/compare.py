@@ -1,11 +1,12 @@
 """Result comparison rules.
 
-``results_match`` (Binjie's core, M0) is added here when it passes its tests in the lab.
+``results_match`` is Binjie's core (M0); ``gold_has_order_by`` decides when Spider compares row order.
 """
 
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 _ORDER_BY = re.compile(r"\border\s+by\b", re.IGNORECASE)
 
@@ -60,3 +61,18 @@ def gold_has_order_by(sql: str) -> bool:
     Spider compares row order only when the gold query orders its output.
     """
     return bool(_ORDER_BY.search(_top_level_text(sql)))
+
+
+def results_match(pred: list[tuple], gold: list[tuple], order_matters: bool, ignore_duplicates: bool = False) -> bool:
+    """True if the predicted rows count as the same result as the gold rows.
+
+    order_matters=True: same rows in the same order.
+    order_matters=False: same rows in any order; duplicates count (multiset) unless
+    ignore_duplicates=True, then compare as sets (BIRD rule).
+    """
+    if ignore_duplicates:
+        return set(pred) == set(gold)
+    elif order_matters:
+        return pred == gold
+    else:
+        return Counter(pred) == Counter(gold)
