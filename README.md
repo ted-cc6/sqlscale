@@ -24,4 +24,8 @@ written with AI assistance. I wrote the core components myself:
 * scaling law fit
 * GRPO execution reward and group relative advantage
 
+Runs are tracked with MLflow's file store, written locally on Colab and copied to Google Drive. MLflow 3 refuses
+the file store by default, so `sqlscale.tracking` sets `MLFLOW_ALLOW_FILE_STORE=true`. A file store run is a plain
+folder, which keeps the copy to Drive simple.
+
 Training and evaluation run on Google Colab, plus two AWS SageMaker jobs for the 1.5B runs.

@@ -14,6 +14,10 @@ Two details make the copy work:
   instead of creating a second experiment with the same name.
 
 The sync only adds and updates files. It never deletes anything on Drive.
+
+MLflow 3 keeps the file store in maintenance mode and refuses it unless ``MLFLOW_ALLOW_FILE_STORE=true``. This
+module sets that flag (unless it is already set). The file store is kept on purpose: a run is a plain folder, so
+copying it to Drive is a file copy, while a SQLite store cannot be merged across sessions by copying files.
 """
 
 from __future__ import annotations
@@ -28,10 +32,12 @@ from importlib import metadata
 from pathlib import Path
 from typing import Iterator
 
-import mlflow
+os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")  # before mlflow creates any store
+
+import mlflow  # noqa: E402
 
 from sqlscale import paths
-from sqlscale.harness.score import EvalReport
+from sqlscale.harness.score import EvalReport  # noqa: E402
 
 META = "meta.yaml"
 EVAL_ARTIFACTS = ("scores.jsonl", "summary.json")
