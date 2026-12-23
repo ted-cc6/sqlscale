@@ -19,6 +19,7 @@ from sqlscale.harness.score import EvalReport
 def stores(tmp_path, monkeypatch):
     local = tmp_path / "content" / "mlruns"
     drive_root = tmp_path / "drive" / "sqlscale"
+    drive_root.mkdir(parents=True)  # the project folder exists on Drive once the download has run
     monkeypatch.setenv("SQLSCALE_MLRUNS_LOCAL", str(local))
     monkeypatch.setenv("SQLSCALE_ROOT", str(drive_root))
     monkeypatch.setenv("SQLSCALE_GIT_COMMIT", "abc1234")
@@ -131,3 +132,10 @@ def test_failed_run_is_marked_and_still_synced(stores):
             raise RuntimeError("out of memory")
     r = client_for(drive).get_run(active.info.run_id)
     assert r.info.status == RunStatus.to_string(RunStatus.FAILED)
+
+
+def test_sync_refuses_when_drive_missing(stores):
+    _, drive = stores
+    shutil.rmtree(drive.parent)
+    with pytest.raises(FileNotFoundError, match="mounted"):
+        tracking.sync_to_drive()

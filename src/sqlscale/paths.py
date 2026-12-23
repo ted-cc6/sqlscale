@@ -33,3 +33,15 @@ def runs_dir() -> Path:
 def mlruns_dir() -> Path:
     """File based MLflow tracking store: ``<root>/mlruns``."""
     return root() / "mlruns"
+
+
+DEFAULT_LOCAL_MLRUNS = Path("/content/mlruns")
+
+
+def local_mlruns_dir() -> Path:
+    """Fast local MLflow store used during a session (``/content/mlruns`` on Colab).
+
+    Runs are written here and copied to ``mlruns_dir()`` on Drive by ``tracking.sync_to_drive``.
+    Override with ``SQLSCALE_MLRUNS_LOCAL``.
+    """
+    return Path(os.environ.get("SQLSCALE_MLRUNS_LOCAL", str(DEFAULT_LOCAL_MLRUNS)))
