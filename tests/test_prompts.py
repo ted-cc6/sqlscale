@@ -189,6 +189,7 @@ def test_official_skip_reason():
     assert official_skip_reason({"gold_error": None, "pred_error": "DatabaseError: not authorized"}) == "refused by sandbox"
     assert official_skip_reason({"gold_error": None, "pred_error": "OperationalError: attempt to write a readonly database"}) == "refused by sandbox"
     assert official_skip_reason({"gold_error": None, "pred_error": "OperationalError: no such column: x"}) is None
+    assert official_skip_reason({"gold_error": None, "pred_error": "empty prediction"}) == "no prediction"
 
 
 def test_agreement_counts_and_lists_disagreements():

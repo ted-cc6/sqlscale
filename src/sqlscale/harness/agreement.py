@@ -12,6 +12,8 @@ def official_skip_reason(rec: dict) -> str | None:
     if rec.get("gold_error"):
         return "gold error"
     err = rec.get("pred_error") or ""
+    if err in ("empty prediction", "missing prediction"):
+        return "no prediction"  # the official Spider parser crashes on an empty string
     if err.startswith("timeout"):
         return "prediction timed out"
     if "not authorized" in err or "readonly" in err:
