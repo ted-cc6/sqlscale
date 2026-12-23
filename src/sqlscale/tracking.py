@@ -40,6 +40,7 @@ from sqlscale import paths
 from sqlscale.harness.score import EvalReport  # noqa: E402
 
 META = "meta.yaml"
+TRASH = ".trash"
 EVAL_ARTIFACTS = ("scores.jsonl", "summary.json")
 
 
@@ -50,6 +51,13 @@ def _uri(p: Path) -> str:
 
 def _rewrite(text: str, src: Path, dst: Path) -> str:
     return text.replace(_uri(src) + "/", _uri(dst) + "/")
+
+
+def _ensure_store(store: Path) -> None:
+    # The file store expects <root>/.trash and only creates it when it sets up a new root itself. Roots made by
+    # this module (the Drive copy, or a local store recreated after a restart) would lack it, and MLflow then
+    # fails to find runs.
+    (store / TRASH).mkdir(parents=True, exist_ok=True)
 
 
 def _experiment_dirs(store: Path) -> list[Path]:
@@ -95,6 +103,7 @@ def sync_to_drive() -> None:
             f"the local runs are still in {paths.local_mlruns_dir()}."
         )
     local, drive = paths.local_mlruns_dir(), paths.mlruns_dir()
+    _ensure_store(drive)
     for exp in _experiment_dirs(local):
         _copy_tree(exp, drive / exp.name, local, drive)
 
@@ -149,7 +158,7 @@ def run(
     if "seed" not in params:
         raise ValueError("params must include 'seed' (use the few shot or training seed; greedy runs still have one)")
     local = paths.local_mlruns_dir()
-    local.mkdir(parents=True, exist_ok=True)
+    _ensure_store(local)
     _pull_experiments(paths.mlruns_dir(), local)
     mlflow.set_tracking_uri(_uri(local))
     mlflow.set_experiment(experiment)
